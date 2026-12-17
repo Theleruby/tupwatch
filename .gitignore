@@ -1,0 +1,4 @@
+# ignore idea workspace
+.idea/**
+# ignore python virtual environment
+.venv/**
