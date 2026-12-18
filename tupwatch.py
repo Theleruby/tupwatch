@@ -32,7 +32,7 @@ class TrayApplication(QObject):
         self.timer.setSingleShot(True)
         self.timer.setInterval(500)
         self.timer.timeout.connect(lambda: asyncio.create_task(self.update_tray_icon_status()))
-        self.units = []
+        self.units = {}
 
     async def get_deployments(self):
         sysroot = QDBusInterface(SERVICE, SYSROOT_PATH, SYSROOT_INTERFACE, self.bus)
@@ -107,7 +107,7 @@ class TrayApplication(QObject):
                 raise RuntimeError(reply.errorMessage())
             service_path = reply.arguments()[0].path()
             unit_interface = QDBusInterface(SYSTEMD_SERVICE, service_path, SYSTEMD_UNIT_INTERFACE, self.bus)
-            self.units.append(unit_interface)
+            self.units[service_path] = unit_interface
             connected = self.bus.connect(SYSTEMD_SERVICE, service_path, PROPERTY_INTERFACE, "PropertiesChanged",
                                          self, SLOT("on_properties_changed(QDBusMessage)"))
             if not connected:
@@ -115,11 +115,16 @@ class TrayApplication(QObject):
 
     @Slot("QDBusMessage")
     def on_properties_changed(self, message: QDBusMessage):
-        interface, changed, invalidated = message.arguments()
-        if interface in [OS_INTERFACE, SYSTEMD_UNIT_INTERFACE]:
-            # TODO: for unit interface this should only be triggered if the service just exited.
+        interface, _, _ = message.arguments()
+        if interface == OS_INTERFACE:
             print(f"Interface properties changed: {interface}")
             self.timer.start()
+        elif interface == SYSTEMD_UNIT_INTERFACE:
+            path = message.path()
+            unit = self.units.get(path)
+            if unit and unit.property("ActiveState") == "inactive":
+                print(f"Service stopped: {path}")
+                self.timer.start()
 
     @Slot(str, str, str)
     def on_name_owner_changed(self, name: str, old_owner: str, new_owner: str):
