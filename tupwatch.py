@@ -72,12 +72,12 @@ class TrayApplication(QObject):
                 self.tray.hide()
             else:
                 if booted_deployment_v == default_deployment_v:
-                    self.tray.setToolTip("System update available")
+                    self.tray.setToolTip("System update will be applied after reboot")
                 else:
-                    self.tray.setToolTip(f"System update available\n\nCurrent version:\n{booted_deployment_v}\nNew version:\n{default_deployment_v}")
+                    self.tray.setToolTip(f"System update will be applied after reboot\n\nCurrent version:\n{booted_deployment_v}\nNew version:\n{default_deployment_v}")
                 self.tray.show()
                 print(msg.replace("\n", " "))
-                self.tray.showMessage("System update available", msg, QSystemTrayIcon.MessageIcon.NoIcon,10000)
+                self.tray.showMessage("System update will be applied after reboot", msg, QSystemTrayIcon.MessageIcon.NoIcon,10000)
             self.last_reported_version = default_deployment
         else:
             print("Tray icon is already correct")
