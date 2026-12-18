@@ -10,7 +10,7 @@ from PySide6.QtCore import QTimer, SLOT, QObject, Slot
 from PySide6.QtDBus import QDBusConnection, QDBusInterface, QDBusMessage, QDBusServiceWatcher
 from PySide6.QtWidgets import QApplication, QStyle, QSystemTrayIcon
 
-PROGRAM_NAME = "System Update"
+PROGRAM_NAME = "Theledora Update Watcher"
 SERVICE = "org.projectatomic.rpmostree1"
 SYSROOT_PATH = "/org/projectatomic/rpmostree1/Sysroot"
 SYSROOT_INTERFACE = "org.projectatomic.rpmostree1.Sysroot"
@@ -65,21 +65,19 @@ class TrayApplication(QObject):
         default_deployment_v = default["version"]
         print(f"Default deployment: {default_deployment} ({default_deployment_v})")
         if self.last_reported_version != default_deployment:
+            msg = f"Please reboot to apply changes when convenient."
             if booted_deployment == default_deployment:
                 print("No update currently available.")
                 self.tray.setToolTip("No update currently available.")
                 self.tray.hide()
             else:
                 if booted_deployment_v == default_deployment_v:
-                    msg = "Changes to layered packages are pending.\nA reboot is required to apply the changes."
-                    self.tray.setToolTip("Changes to layered packages are pending")
-                    self.tray.show()
+                    self.tray.setToolTip("System update available")
                 else:
-                    msg = f"A system update is pending.\nA reboot is required to apply the changes."
-                    self.tray.setToolTip(f"A system update is pending\n\nCurrent version:\n{booted_deployment_v}\nNew version:\n{default_deployment_v}")
-                    self.tray.show()
+                    self.tray.setToolTip(f"System update available\n\nCurrent version:\n{booted_deployment_v}\nNew version:\n{default_deployment_v}")
+                self.tray.show()
                 print(msg.replace("\n", " "))
-                self.tray.showMessage("System update pending", msg, QSystemTrayIcon.MessageIcon.NoIcon,10000)
+                self.tray.showMessage("System update available", msg, QSystemTrayIcon.MessageIcon.NoIcon,10000)
             self.last_reported_version = default_deployment
         else:
             print("Tray icon is already correct")
